@@ -421,7 +421,7 @@ The following are the next stages of the lab. They are **planned**, and should n
    - Validate the trigger conditions, response action, execution logs, and recovery process.
    - Keep the response safely scoped to the isolated lab environment.
 
-3. **A practical security investigation**
+2. **A practical security investigation**
    - Run a defined simulation and investigate it from initial telemetry through alert triage and evidence collection.
    - Document the timeline, affected host/account, relevant event fields, queries, MITRE ATT&CK mapping, findings, and recommended response.
    - Clearly distinguish observed evidence from assumptions and note any limitations.
