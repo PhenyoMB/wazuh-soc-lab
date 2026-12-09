@@ -2,13 +2,13 @@
 
 A hands-on Security Operations Center (SOC) home lab focused on deploying Wazuh, collecting endpoint telemetry, exploring Windows and Linux security events, and building a basic monitoring dashboard.
 
-> **Current status:** This stage is primarily a lab setup and dashboard demonstration. It establishes the environment, confirms that endpoint logs are being collected, and presents selected activity in a dashboard. A full end-to-end security investigation, File Integrity Monitoring (FIM) detections, and Active Response are planned future stages, not completed features.
+> **Current status:** This project has progressed from initial setup and dashboard exploration to Windows and Linux File Integrity Monitoring (FIM) tests and a custom Windows Guest-account detection rule. Active Response and a full end-to-end security investigation remain planned future stages.
 >
 > This is a learning environment built on virtual machines, not a production SOC deployment.
 
 ## Project overview
 
-I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, checked that relevant telemetry was arriving, and built a basic SOC activity dashboard. This phase demonstrates setup, data collection, event exploration, and visualization rather than a completed incident investigation.
+I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, and built a basic SOC activity dashboard. I then configured FIM on both endpoints, verified file modification and deletion events, and developed and tested a custom rule for Guest account enablement. This remains a learning lab; it is not yet a full end-to-end incident investigation.
 
 **Skills demonstrated**
 - Deploying and enrolling Windows and Linux Wazuh agents.
@@ -18,6 +18,9 @@ I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sys
 - Interpreting Windows Event IDs, SIDs/RIDs, logon types, and authentication fields.
 - Correlating SSH authentication, session lifecycle, process identifiers, and command activity.
 - Building metric, line-chart, and data-table visualizations.
+- Configuring FIM for Windows and Ubuntu and validating file modification/deletion events.
+- Developing and testing a custom Windows Guest-account-enabled detection rule.
+- Using AI as a drafting/troubleshooting aid while validating rule fields and behaviour against Wazuh event data.
 - Mapping simulated behaviours to MITRE ATT&CK.
 
 ## Lab environment
@@ -28,20 +31,20 @@ The lab runs in **VMware Workstation Pro 25.0.0.24995812** on a Windows host. Th
 |---|---|---:|
 | Windows endpoint | Windows 11 | 100 GB |
 | Linux endpoint | Ubuntu Server 24.04 | 50 GB |
-| Wazuh server | Wazuh 4.14.9 | 200 GB |
+| Wazuh server | Wazuh 4.14.9 | 100 GB |
 
 These figures describe the virtual disk capacities allocated to each VM, not necessarily the amount of disk space currently consumed. The Wazuh VM's operating system was not separately specified in the supplied details, so it is not assumed here.
 
 ## Lab architecture
 
-The environment uses VMware virtual machines on a private lab network. IP addresses below are transcribed from the lab notes. The exact host running the Wazuh manager/indexer/dashboard is not unambiguously identified and should be confirmed.
+The environment uses VMware virtual machines on a private NAT network. The Windows endpoint's latest recorded address is 192.168.149.130, replacing the earlier 192.168.149.134 entry. The Ubuntu and Wazuh addresses shown below are older notes and should be rechecked because NAT DHCP leases can change. The exact host running the Wazuh manager/indexer/dashboard should also be confirmed.
 
 ~~~text
                  VMware private virtual network
                          192.168.149.0/24
 
    Windows endpoint                         Ubuntu endpoint
-   192.168.149.134                          192.168.149.132
+   192.168.149.130                          Previous note: 192.168.149.132
    - Windows Security logs                  - SSH/authentication logs
    - Sysmon telemetry                       - Syslog
    - Local account activity                 - User/session activity
@@ -52,12 +55,13 @@ The environment uses VMware virtual machines on a private lab network. IP addres
                                v
                   Wazuh manager / indexer /
                        dashboard stack
-                       192.168.149.133
+                       Previous note: 192.168.149.133
 
    Windows RDP account noted: Peter
 ~~~
 
-[Browse the existing lab screenshots](images/)
+[Browse the existing lab screenshots](images/)  
+[Read the FIM and custom detection rule documentation](2.%20File%20Integrity%20Monitorng/README.md)
 
 ## Tools and technologies
 
@@ -412,12 +416,7 @@ For the Linux failed-SSH table, filter to the Linux agent and search for:
 
 The following are the next stages of the lab. They are **planned**, and should not be read as features already implemented or tested.
 
-1. **File Integrity Monitoring (FIM) and custom rules**
-   - Configure Wazuh FIM to monitor selected files and directories on the endpoints.
-   - Generate controlled file changes and observe the resulting events.
-   - Develop and test custom detection rules, including positive and negative test cases.
-
-2. **Active Response**
+1. **Active Response**
    - Configure a controlled Active Response workflow for a suitable test detection.
    - Validate the trigger conditions, response action, execution logs, and recovery process.
    - Keep the response safely scoped to the isolated lab environment.
