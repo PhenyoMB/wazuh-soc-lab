@@ -45,7 +45,7 @@ A checksum-change event is evidence that monitored file content or attributes ch
 
 ### Screenshots
 
-![A dummy payroll file was created on the Windows endpoint for the FIM test.](Images/Payroll%201.png)
+![A dummy payroll file was created on the Windows endpoint for the FIM test.](Images/1.%20Payroll%201.png)
 
 *Creating the test payroll file on Windows.*
 
