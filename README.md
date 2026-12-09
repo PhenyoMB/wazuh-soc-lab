@@ -2,13 +2,13 @@
 
 A hands-on Security Operations Center (SOC) home lab focused on deploying Wazuh, collecting endpoint telemetry, exploring Windows and Linux security events, and building a basic monitoring dashboard.
 
-> **Current status:** This project has progressed from initial setup and dashboard exploration to Windows and Linux File Integrity Monitoring (FIM) tests and a custom Windows Guest-account detection rule. Active Response and a full end-to-end security investigation remain planned future stages.
+> **Current status:** This project has progressed from initial setup and dashboard exploration to Windows and Linux File Integrity Monitoring (FIM), a custom Windows Guest-account detection rule, and an SSH failed-login detection and Active Response test. A full end-to-end security investigation remains a planned next stage.
 >
 > This is a learning environment built on virtual machines, not a production SOC deployment.
 
 ## Project overview
 
-I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, and built a basic SOC activity dashboard. I then configured FIM on both endpoints, verified file modification and deletion events, and developed and tested a custom rule for Guest account enablement. This remains a learning lab; it is not yet a full end-to-end incident investigation.
+I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, and built a basic SOC activity dashboard. I then configured FIM on both endpoints, verified file modification and deletion events, and developed and tested a custom rule for Guest account enablement. I also refined a detection for repeated failed SSH login attempts and tested an Active Response workflow that blocked the source IP, followed by a connectivity restoration check. This remains a learning lab; it is not yet a full end-to-end incident investigation.
 
 **Skills demonstrated**
 - Deploying and enrolling Windows and Linux Wazuh agents.
@@ -21,6 +21,8 @@ I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sys
 - Configuring FIM for Windows and Ubuntu and validating file modification/deletion events.
 - Developing and testing a custom Windows Guest-account-enabled detection rule.
 - Using AI as an aid when creating a custom detection rule, then testing the rule to check that it works as intended.
+- Refining a detection rule to identify multiple failed SSH login attempts.
+- Configuring and testing Wazuh Active Response to block an IP address, then checking connectivity restoration.
 - Mapping simulated behaviours to MITRE ATT&CK.
 
 ## Lab environment
@@ -61,7 +63,8 @@ The environment uses VMware virtual machines on a private NAT network. The Windo
 ~~~
 
 [Browse the existing lab screenshots](images/)  
-[Read the FIM and custom detection rule documentation](2.%20File%20Integrity%20Monitorng/README.md)
+[Read the FIM and custom detection rule documentation](2.%20File%20Integrity%20Monitorng/README.md)  
+[Read the Active Response documentation](3.%20Active%20Response/README.md)
 
 ## Tools and technologies
 
@@ -414,14 +417,9 @@ For the Linux failed-SSH table, filter to the Linux agent and search for:
 
 ## Planned work
 
-The following are the next stages of the lab. They are **planned**, and should not be read as features already implemented or tested.
+The next stage of the lab is a **practical security investigation**. It is planned and should not be read as an activity already completed.
 
-1. **Active Response**
-   - Configure a controlled Active Response workflow for a suitable test detection.
-   - Validate the trigger conditions, response action, execution logs, and recovery process.
-   - Keep the response safely scoped to the isolated lab environment.
-
-2. **A practical security investigation**
+1. **A practical security investigation**
    - Run a defined simulation and investigate it from initial telemetry through alert triage and evidence collection.
    - Document the timeline, affected host/account, relevant event fields, queries, MITRE ATT&CK mapping, findings, and recommended response.
    - Clearly distinguish observed evidence from assumptions and note any limitations.
@@ -430,6 +428,8 @@ The following are the next stages of the lab. They are **planned**, and should n
 - [Wazuh: Event logging and archives](https://documentation.wazuh.com/current/user-manual/manager/event-logging.html)
 - [Wazuh: Wazuh indexer indices](https://documentation.wazuh.com/current/user-manual/wazuh-indexer/wazuh-indexer-indices.html)
 - [Wazuh: Global configuration reference](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/global.html)
+- [Wazuh: Active Response](https://documentation.wazuh.com/current/user-manual/capabilities/active-response/index.html)
+- [Wazuh: Rules](https://documentation.wazuh.com/current/user-manual/ruleset/index.html)
 - [Microsoft Learn: Windows Security event reference](https://learn.microsoft.com/azure/sentinel/windows-security-event-id-reference)
 - [MITRE ATT&CK: Create Account – Local Account (T1136.001)](https://attack.mitre.org/techniques/T1136/001/)
 - [MITRE ATT&CK: Additional Local or Domain Groups (T1098.007)](https://attack.mitre.org/techniques/T1098/007/)
