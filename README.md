@@ -20,7 +20,7 @@ I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sys
 - Building metric, line-chart, and data-table visualizations.
 - Configuring FIM for Windows and Ubuntu and validating file modification/deletion events.
 - Developing and testing a custom Windows Guest-account-enabled detection rule.
-- Using AI as a drafting/troubleshooting aid while validating rule fields and behaviour against Wazuh event data.
+- Using AI as an aid when creating a custom detection rule, then testing the rule to check that it works as intended.
 - Mapping simulated behaviours to MITRE ATT&CK.
 
 ## Lab environment
