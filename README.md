@@ -419,7 +419,7 @@ For the Linux failed-SSH table, filter to the Linux agent and search for:
 
 ## Planned work
 
-The next stage of the lab is a **practical security investigation**. It is planned and should not be read as an activity already completed.
+The next stage of the lab is a **practical security investigation**.
 
 1. **A practical security investigation**
    - Run a defined simulation and investigate it from initial telemetry through alert triage and evidence collection.
