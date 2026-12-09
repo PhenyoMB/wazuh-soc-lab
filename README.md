@@ -2,13 +2,13 @@
 
 A hands-on Security Operations Center (SOC) home lab focused on deploying Wazuh, collecting endpoint telemetry, exploring Windows and Linux security events, and building a basic monitoring dashboard.
 
-> **Current status:** This project has progressed from initial setup and dashboard exploration to Windows and Linux File Integrity Monitoring (FIM), a custom Windows Guest-account detection rule, and an SSH failed-login detection and Active Response test. A full end-to-end security investigation remains a planned next stage.
+> **Current status:** The lab now includes Windows and Linux File Integrity Monitoring (FIM), a custom Windows Guest-account detection rule, SSH failed-login detection, an Active Response test, and a consolidated investigation report bringing the exercises together. The report documents controlled simulations, not a confirmed real-world compromise.
 >
 > This is a learning environment built on virtual machines, not a production SOC deployment.
 
 ## Project overview
 
-I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, and built a basic SOC activity dashboard. I then configured FIM on both endpoints, verified file modification and deletion events, and developed and tested a custom rule for Guest account enablement. I also refined a detection for repeated failed SSH login attempts and tested an Active Response workflow that blocked the source IP, followed by a connectivity restoration check. This remains a learning lab; it is not yet a full end-to-end incident investigation.
+I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sysmon on Windows, generated controlled account and authentication activity, and built a basic SOC activity dashboard. I then configured FIM on both endpoints, verified file modification and deletion events, and developed and tested a custom rule for Guest account enablement. I also refined a detection for repeated failed SSH login attempts and tested an Active Response workflow that blocked the source IP, followed by a connectivity restoration check. A consolidated investigation report brings these exercises together, records the findings and limitations, and recommends improvements. All activity was deliberately generated in the lab.
 
 **Skills demonstrated**
 - Deploying and enrolling Windows and Linux Wazuh agents.
@@ -24,6 +24,7 @@ I configured Windows and Ubuntu monitoring, enabled Wazuh archives, deployed Sys
 - Refining a detection rule to identify multiple failed SSH login attempts.
 - Configuring and testing Wazuh Active Response to block an IP address, then checking connectivity restoration.
 - Mapping simulated behaviours to MITRE ATT&CK.
+- Documenting investigation findings, evidence limitations, response validation, and recommendations.
 
 ## Lab environment
 
@@ -64,7 +65,8 @@ The environment uses VMware virtual machines on a private NAT network. The Windo
 
 [Browse the existing lab screenshots](images/)  
 [Read the FIM and custom detection rule documentation](2.%20File%20Integrity%20Monitorng/README.md)  
-[Read the Active Response documentation](3.%20Active%20Response/README.md)
+[Read the Active Response documentation](3.%20Active%20Response/README.md)  
+[Read the consolidated investigation report](4.%20Investigation%20Report/README.md)
 
 ## Tools and technologies
 
