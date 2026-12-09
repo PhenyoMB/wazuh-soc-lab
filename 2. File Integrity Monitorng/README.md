@@ -1,11 +1,12 @@
 # File Integrity Monitoring and Custom Detection Rule
 
-This stage extends the Wazuh SOC home lab beyond initial deployment and dashboard exploration. It covers two practical exercises:
+This stage of my Wazuh SOC home lab focused on three practical tasks:
 
-1. Configure File Integrity Monitoring (FIM) on the Windows and Ubuntu endpoints and verify that file changes are recorded.
-2. Create and test a custom Windows detection rule for enabling the built-in Guest account.
+1. Setting up File Integrity Monitoring (FIM) on my Windows endpoint.
+2. Repeating the FIM proof of concept on my Ubuntu endpoint.
+3. Creating and testing a custom detection rule for when the Windows Guest account is enabled, using AI as an aid during rule creation.
 
-The tests use dummy files and controlled account activity inside the isolated lab. They are not production monitoring or a full incident investigation.
+These were controlled tests using dummy files and account activity in my own lab environment.
 
 ## Lab context
 
@@ -13,184 +14,188 @@ The tests use dummy files and controlled account activity inside the isolated la
 - Windows endpoint: Windows 11
 - Linux endpoint: Ubuntu Server 24.04
 - Hypervisor: VMware Workstation Pro 25.0.0.24995812
-- Network mode: VMware NAT was used in the lab.
-- Windows endpoint IP recorded in the latest notes: `192.168.149.130`
+- Network mode: VMware NAT
+- Latest recorded Windows endpoint IP: `192.168.149.130`
+- Previous Windows endpoint IP: `192.168.149.134`
 
-The Windows endpoint address changed from the earlier recorded `192.168.149.134`. The notes attribute this to the VMware NAT network assigning a different DHCP lease. Treat these addresses as lab observations, not permanent identifiers. Confirm current addresses and agent connectivity after a VM restart or VMware network-service change. The current Ubuntu and Wazuh server addresses were not included in this update, so they are intentionally not repeated here.
+The Windows endpoint's IP address changed from `192.168.149.134` to `192.168.149.130`. Since the VMs use VMware NAT networking, the address can change. The latest address recorded for the Windows endpoint is `192.168.149.130`; check the current address in the VM rather than relying on an older note.
 
 ## 1. Windows File Integrity Monitoring
 
 ### Objective
 
-Monitor a test directory and file on the Windows endpoint, then confirm that Wazuh records file modifications and deletion.
+Create a dummy file and configure Wazuh to monitor it for changes.
 
-### Procedure
+### Steps and observations
 
-1. Create a dummy test file named `payroll` in the Windows endpoint's local disk. The screenshots also refer to the test data as `DummyData`.
-2. Open the Wazuh agent configuration file, `ossec.conf`, with administrative privileges.
-3. In the `<syscheck>` configuration, add the test directory to be monitored with real-time monitoring enabled.
-4. Save the configuration.
-5. Restart the **Wazuh agent service** on the Windows endpoint so the configuration change takes effect.
-6. Check the agent's File Integrity Monitoring view in the Wazuh dashboard. An initially empty event list is expected before a monitored change is made.
-7. Modify and save the test file, then review the resulting FIM event.
-8. Delete the test file and verify that a deletion event is recorded.
+1. Created a dummy file named `DummyData` in a local-disk folder called `payroll`.
+2. Changed the FIM settings so Wazuh would monitor the test file/directory.
+3. Restarted the Wazuh service after making the changes to the `ossec` configuration file.
+4. Checked the Wazuh dashboard. The FIM event list was initially empty, as expected before making a change.
+5. Modified the test file and checked the dashboard. The change appeared in the events.
+6. Deleted the test file and confirmed that a deletion event appeared as well.
 
-### Observed result
-
-- The initial FIM event view was empty before the test change.
-- After modifying the file, Wazuh recorded an integrity checksum change. This indicates that the file's recorded content hash changed.
-- After deleting the file, Wazuh recorded a file-deletion event.
-
-A checksum-change event is evidence that monitored file content or attributes changed; it does not, by itself, establish whether the change was malicious. An analyst still needs to identify the file, user/context, timestamp, and whether the change was expected.
+An **integrity checksum change** indicates that the file's recorded hash changed. It provides evidence that the monitored file changed; it does not, on its own, tell us whether the change was expected or malicious.
 
 ### Screenshots
 
 ![A dummy payroll file was created on the Windows endpoint for the FIM test.](Images/1.%20Payroll%201.png)
 
-*Creating the test payroll file on Windows.*
+*Creating the test payroll file.*
 
 ![Additional view of the payroll test file.](Images/Payroll%202.png)
 
-*The test file used to generate controlled changes.*
+*The dummy data used for the test.*
 
-![The Windows FIM configuration was updated to monitor the test directory.](Images/1.%20Settinng%20Up%20FIM%20to%20monitor%20the%20DummyData%20file.png)
+![The FIM settings were changed to monitor the DummyData file.](Images/1.%20Settinng%20Up%20FIM%20to%20monitor%20the%20DummyData%20file.png)
 
-*Adding the test directory to the Windows agent's FIM configuration.*
+*Configuring FIM to monitor the test data.*
 
-![The FIM event list was empty before a test modification was made.](Images/1.%20FIM%20Logs%20Initially%20Empty%20As%20Expected.png)
+![The FIM event list was initially empty.](Images/1.%20FIM%20Logs%20Initially%20Empty%20As%20Expected.png)
 
-*Baseline check: no FIM events had been generated yet.*
+*Initial dashboard check before modifying the file.*
 
-![Wazuh recorded a checksum change after the monitored file was modified.](Images/2.%20The%20Change%20Shows%20Up%20In%20The%20Events.png)
+![Wazuh recorded the change to the monitored file.](Images/2.%20The%20Change%20Shows%20Up%20In%20The%20Events.png)
 
-*The file modification appears in Wazuh as an integrity checksum change.*
+*The file change appears in the Wazuh events.*
 
-![Wazuh recorded the monitored file deletion.](Images/3.%20Deleted%20File%20And%20Event%20Shows%20Up%20As%20Well.png)
+![Wazuh recorded the deletion of the monitored file.](Images/3.%20Deleted%20File%20And%20Event%20Shows%20Up%20As%20Well.png)
 
-*The file deletion is also visible in the FIM events.*
+*The deletion event appears in the dashboard.*
 
 ## 2. Ubuntu File Integrity Monitoring
 
 ### Objective
 
-Repeat the FIM proof of concept on the Ubuntu endpoint to verify that file changes and deletion are detected on Linux as well.
+Set up FIM on Ubuntu and check whether Wazuh records changes to a test file.
 
-### Procedure
+### Steps and observations
 
-1. Switch to the root account for the configuration and test-file creation steps.
-2. Create a dummy directory and test file on Ubuntu.
-3. Add the directory to the Ubuntu agent's `<syscheck>` configuration in `/var/ossec/etc/ossec.conf`, with real-time monitoring enabled.
-4. Save the configuration and restart the **Wazuh agent service on Ubuntu**.
-5. Check the Linux agent's FIM events before changing the test file. The initial absence of events provides a baseline.
-6. Modify the test file and review the new FIM event.
-7. Delete the test file and confirm that the deletion event is recorded.
+1. Switched to the root user.
+2. Created a dummy-data directory and a file to monitor.
+3. Added the directory to the FIM settings.
+4. Checked the dashboard before changing the file. No events had been recorded at that point.
+5. Modified the file.
+6. Checked Wazuh and observed an integrity checksum change.
+7. Deleted the file and observed the corresponding file event.
 
-The walkthrough used `/opt/company-data` as an example directory. Confirm the exact path configured on the lab endpoint before treating that example as the actual monitored path.
-
-### Observed result
-
-- No events were present in the initial proof-of-concept check.
-- After the file was modified, Wazuh recorded an integrity checksum change.
-- After the file was deleted, Wazuh recorded the corresponding deletion event.
+The exact directory path used for this test is not included in my notes, so it is not specified here.
 
 ### Screenshots
 
 ![Root access and creation of the Ubuntu dummy directory and file.](Images/1.%20Switch%20The%20Root%20User%20And%20Created%20The%20Dummy-Data%20%2B%20File%20Which%20We%20Will%20Be%20Monitoring.png)
 
-*Creating the Linux test directory and file.*
+*Switching to root and creating the dummy data and file.*
 
-![The Linux test directory was added to FIM configuration.](Images/2.%20Adding%20The%20Directory%20To%20My%20FIM.png)
+![The Linux test directory was added to FIM settings.](Images/2.%20Adding%20The%20Directory%20To%20My%20FIM.png)
 
-*Adding the Ubuntu directory to the agent's FIM configuration.*
+*Adding the directory to FIM.*
 
 ![The initial Linux FIM event view was empty.](Images/3.%20Proof%20Of%20Concept%20No%20Events%20Recorded.png)
 
-*Baseline check before modifying the test file.*
+*Checking for events before modifying the file.*
 
 ![The Linux test file was modified.](Images/4.%20Modifying%20File.png)
 
-*Generating a controlled file modification on Ubuntu.*
+*Modifying the test file.*
 
 ![Wazuh recorded a checksum change on the Linux endpoint.](Images/5.%20Integrity%20Checksum%20Changed%20Similar%20To%20Windows.png)
 
-*Ubuntu FIM detected the file change.*
+*The checksum change is recorded in Wazuh.*
 
-![Wazuh recorded file modification and deletion activity on Linux.](Images/7.%20Integrity%20Checksum%20Changed%20%2B%20File%20Deleted.png)
+![Wazuh recorded checksum-change and file-deletion activity on Linux.](Images/7.%20Integrity%20Checksum%20Changed%20%2B%20File%20Deleted.png)
 
-*Linux FIM events showing the checksum change and file deletion.*
+*The events show the file change and deletion.*
 
 ## 3. Custom Windows detection rule: Guest account enabled
 
 ### Objective
 
-Create a custom Wazuh rule that identifies the Windows built-in Guest account being enabled, rather than relying only on a broader built-in account-management alert.
+Create a custom Wazuh detection rule for the Windows Guest account being enabled, then test whether the rule works as intended. AI was used to help with creating the rule.
 
-The Windows Security event used for the account-enable action is **Event ID 4722** (a user account was enabled).
+### Steps and observations
 
-### Test and rule-development process
+1. Created a custom rule for the Guest account enabled scenario.
+2. Reviewed the rule in the Wazuh interface.
+3. Tested the rule to check that it functioned as intended.
 
-1. Confirm the Guest account was disabled before the test.
-2. Use the Wazuh archives / Discover view to inspect the event generated when the account is enabled.
-3. Narrow the search using the Guest target account and Event ID 4722, rather than relying only on a broad search term.
-4. Review the decoded event fields and the existing Wazuh rule that handles Windows account-management activity.
-5. Draft a custom rule in `local_rules.xml`. AI was used as an aid to draft and troubleshoot the rule, with the Wazuh rule syntax documentation and existing built-in rules used as references.
-6. Save and reload the rules through the Wazuh dashboard.
-7. Disable and re-enable the Guest account to generate a fresh test event.
-8. Check the resulting alert and confirm that the custom rule description is present.
+The important lesson from this exercise is to **always test a custom rule after creating it**. A rule should not be considered successful just because it has been written or saved. Generate the relevant test activity and check whether the expected detection appears.
 
-### Troubleshooting and validation
+### Understanding rule levels
 
-The first version of the custom rule did not trigger as intended. The investigation exposed a field-name mismatch: the initial query/rule draft used a `data.win...` field path, while the decoded event and the existing Wazuh rule used the `win.system.eventid` field.
+Wazuh rule levels represent severity. The level is one part of how an alert is prioritised. The rule's description and the information it provides should also make it clear what activity was detected. A higher severity level does not automatically make a rule more informative or more accurate.
 
-The rule was then adjusted to align with the event's decoded field and the relevant built-in rule grouping/parent conditions. A subsequent controlled disable-and-enable test produced the expected custom rule description in Wazuh.
-
-This was an important validation step: an AI-generated rule is only a starting point. Its field names, conditions, grouping, parent-rule relationship, syntax, and actual behaviour must be checked against the event data and tested. A rule that saves successfully is not necessarily a rule that detects the intended activity.
-
-**Rule severity:** Wazuh rule levels range from 0 to 16. The walkthrough discusses level 12 for the custom rule. Rule level should reflect the significance of the activity and the environment's alerting requirements; it is not a substitute for testing or context.
-
-> **Implementation note:** This write-up documents the observed rule-development and test process. The exact final XML, custom rule ID, and parent rule ID are not reproduced here because the final saved `local_rules.xml` content was not supplied as text. Use the rule screenshot and the live configuration as the source of truth for those exact values.
+The exact rule XML and rule ID are not included in my notes, so they are not reproduced here.
 
 ### Screenshots
 
-![The Windows Guest account was disabled before the controlled test.](../images/17.%20Guest%20account%20disabled%20by%20default.png)
+![The custom rule for enabling the Windows Guest account was created.](Images/1.%20Created%20Rule%20For%20Guest%20Account%20Enabled.png)
 
-*Baseline state: Guest account disabled before testing.*
+*Creating the Guest-account-enabled detection rule.*
 
-![The Wazuh custom rule for enabling the Guest account was created.](Images/1.%20Created%20Rule%20For%20Guest%20Account%20Enabled.png)
+![The created Guest-account rule is shown in Wazuh.](Images/2.%20Here%20Is%20Our%20Created%20Rule.png)
 
-*Creating the custom Guest-account-enabled rule.*
+*Reviewing the custom rule.*
 
-![The custom rule configuration is shown in the Wazuh dashboard.](Images/2.%20Here%20Is%20Our%20Created%20Rule.png)
+## 4. SSH host-key warning encountered
 
-*Reviewing the custom rule configuration.*
+While connecting to the Ubuntu VM over SSH, I encountered a warning that the server's host key did not match the key previously saved by my Windows machine.
 
-## 4. Configuration issue encountered
+The warning identified an offending ECDSA key in:
 
-An additional error was captured during the FIM configuration exercise. The screenshot is retained as evidence of the issue encountered, but the exact error message and resolution have not been transcribed into the notes. It is therefore not attributed to a specific cause here.
+```text
+C:\Users\Weebpotato\.ssh\known_hosts
+```
 
-![An error encountered during the FIM configuration exercise.](Images/Last.%20Interesting%20Error.png)
+It also identified line 6 and the server address `192.168.149.129`.
 
-*An error was encountered during setup. The exact message and resolution should be added after reviewing the screenshot and confirming the fix.*
+### What the warning means
+
+SSH stores the identity of a server in the local `known_hosts` file. When connecting again, the SSH client checks that the server presents the same host key. If the key differs, SSH warns that the server identity has changed.
+
+In a virtual-machine lab, possible explanations include:
+
+- The IP address was previously used by a different VM.
+- The server was rebuilt or its operating system reinstalled.
+- The server's SSH host keys were regenerated.
+
+An IP address being reused by another VM is a plausible explanation in a NAT lab, but the warning alone does not prove why the key changed. It is a security check and should not simply be ignored.
+
+### Safe way to resolve it
+
+Before accepting a replacement key, verify the new server fingerprint through a trusted channel, such as the VM's console. If the fingerprint matches the server you intended to reach, remove the stale entry for that IP from the Windows SSH known-hosts file:
+
+```powershell
+ssh-keygen -R 192.168.149.129
+```
+
+Then reconnect:
+
+```powershell
+ssh pbareki@192.168.149.129
+```
+
+SSH will ask whether to trust the new host key. Accept it only after verifying that the fingerprint belongs to the intended VM. Do not remove the warning or accept a new key if the server identity has not been confirmed.
 
 ## 5. Key takeaways
 
-- **FIM needs a defined scope.** Select the directories and files that matter, then configure real-time monitoring where immediate change visibility is required.
-- **Restart the correct service after configuration changes.** Restart the Wazuh agent on the endpoint whose `ossec.conf` was changed. Reloading manager rules is a separate operation.
-- **Establish a baseline.** An initially empty event view helped distinguish the test-generated changes from earlier activity.
-- **A checksum change is a signal, not a verdict.** It shows that monitored file content/hash changed; context is needed to decide whether the activity is expected or suspicious.
-- **Use the event's decoded fields.** The custom rule troubleshooting showed why matching the actual decoder field matters.
-- **AI-assisted rule writing requires verification.** Compare suggested rules with Wazuh's rule syntax and existing rules, then test both the intended trigger and cases that should not trigger.
-- **Use stable host identification where possible.** NAT DHCP address changes can make old IP-based notes stale. Re-check endpoint addresses and agent status when connectivity changes.
+- FIM can be used to monitor files on both Windows and Linux endpoints.
+- Establishing a baseline before changing a file makes it easier to identify the events generated by the test.
+- A checksum change indicates that the monitored file's recorded hash changed.
+- Wazuh recorded events for both file modification and deletion in the Windows and Ubuntu tests.
+- Restart the Wazuh service after changing the configuration file, as done during this lab exercise.
+- AI can assist with drafting a custom rule, but the rule still needs to be tested against the intended activity.
+- Rule severity and rule description serve different purposes. Severity helps prioritise an alert, while a clear description helps explain what was detected.
+- SSH host-key warnings protect against connecting to an unexpected server. Verify a changed fingerprint before trusting it.
 
 ## 6. Next stage
 
-The next planned lab activity is **Active Response**. After that, the lab will be extended with a practical security investigation that documents a scenario, alert triage, evidence, timeline, findings, and recommended response.
+The next planned activities are to explore Wazuh Active Response and carry out a practical security investigation, documenting the activity, relevant alerts and events, evidence, findings, and response.
 
 ## References
 
 - [Wazuh documentation: File Integrity Monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/index.html)
 - [Wazuh documentation: Syscheck configuration reference](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/syscheck.html)
 - [Wazuh documentation: Rules syntax](https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html)
-- [Wazuh documentation: Ruleset test / log test](https://documentation.wazuh.com/current/user-manual/ruleset/testing.html)
-- [Microsoft Learn: Audit User Account Management](https://learn.microsoft.com/windows/security/threat-protection/auditing/audit-user-account-management)
 - [Microsoft Learn: Event 4722 - A user account was enabled](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4722)
+- [OpenSSH: ssh-keygen manual](https://man.openbsd.org/ssh-keygen)
